@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:blue_carpet",
+    "minecraft:white_carpet",
+    "minecraft:red_carpet"
+  ],
+  "result": {
+    "id": "sledsandskates:curling_house"
+  }
+}

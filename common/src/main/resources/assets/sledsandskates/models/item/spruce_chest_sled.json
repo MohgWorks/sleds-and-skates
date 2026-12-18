@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "sledsandskates:item/spruce_chest_sled"
+  }
+}

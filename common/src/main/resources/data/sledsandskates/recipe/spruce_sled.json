@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "sled",
+  "pattern": [
+    "PPP",
+    "S S"
+  ],
+  "key": {
+    "P": "minecraft:spruce_planks",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "sledsandskates:spruce_sled"
+  }
+}

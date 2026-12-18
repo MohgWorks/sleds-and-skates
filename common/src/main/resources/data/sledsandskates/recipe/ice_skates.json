@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " L ",
+    "I I"
+  ],
+  "key": {
+    "L": "minecraft:leather_boots",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "sledsandskates:ice_skates"
+  }
+}

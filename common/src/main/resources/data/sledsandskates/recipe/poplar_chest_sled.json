@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "chest_sled",
+  "ingredients": [
+    "minecraft:chest",
+    "sledsandskates:poplar_sled"
+  ],
+  "result": {
+    "id": "sledsandskates:poplar_chest_sled"
+  }
+}

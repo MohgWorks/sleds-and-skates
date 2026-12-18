@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_dye",
+  "dye": "#minecraft:dyes",
+  "target": "sledsandskates:curling_stone",
+  "result": {
+    "id": "sledsandskates:curling_stone"
+  }
+}

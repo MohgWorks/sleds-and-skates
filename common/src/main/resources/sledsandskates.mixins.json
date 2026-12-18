@@ -1,0 +1,19 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "com.mohgworks.sledsandskates.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"BrittleIceBlockMixin",
+		"LivingEntityMixin"
+	],
+	"client": [
+		"LivingEntityRendererMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

@@ -1,0 +1,25 @@
+{
+  "parent": "sledsandskates:triple_spin",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "minecraft:brittle_ice"
+    },
+    "frame": "challenge",
+    "title": {
+      "translate": "advancements.sledsandskates.thin_ice.title"
+    },
+    "description": {
+      "translate": "advancements.sledsandskates.thin_ice.description"
+    }
+  }
+}

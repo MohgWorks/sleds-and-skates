@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "sledsandskates:item/curling_stone",
+    "tints": [
+      {
+        "type": "minecraft:dye",
+        "default": -4179669
+      }
+    ]
+  }
+}
