@@ -1,3 +1,7 @@
+## 1.0.1
+
+- Fixed the mod refusing to load on Minecraft 26.4 (it only accepted 26.4.1). It now loads on 26.4 and 26.4.1 with Fabric and NeoForge.
+
 ## 1.0.0
 
 First release, for Minecraft 26.4 and 26.4.1 on Fabric and NeoForge.
