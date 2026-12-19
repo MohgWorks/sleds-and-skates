@@ -14,8 +14,6 @@ public final class SkateState {
     public double wear;
     public int lastSpinTick = -100;
     public int spinsThisGlide;
-    public int thinIceCount;
-    public long lastBrittlePos = Long.MIN_VALUE;
     /** Client only: when the current spin started (entity tick count), for the render spin. */
     public int spinStartTick = -100;
 
@@ -50,7 +48,5 @@ public final class SkateState {
 
     public void resetGlide() {
         spinsThisGlide = 0;
-        thinIceCount = 0;
-        lastBrittlePos = Long.MIN_VALUE;
     }
 }

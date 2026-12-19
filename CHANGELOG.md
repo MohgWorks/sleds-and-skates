@@ -1,8 +1,8 @@
-## 1.0.0
+## 1.0.0 for Minecraft 1.21.1
 
-First release, for Minecraft 26.4 and 26.4.1 on Fabric and NeoForge.
+The 26.4 release, backported to Minecraft 1.21.1 on Fabric and NeoForge. Same skating, curling and sled physics.
 
-- Ice Skates: glide on any ice, jump to spin, cross Brittle Ice without cracking it. Slower off ice unless you sneak.
+- Ice Skates: glide on any ice, jump to spin. Slower off ice unless you sneak.
 - Curling: Curling Stones with dyeable handles, a Broom to sweep them farther, and a Curling House target that tells you how close you got and works with comparators.
-- Sleds and Chest Sleds in all 13 woods. They speed up downhill on snow and ice and carry a pet or baby mob as a passenger.
-- Four advancements.
+- Sleds and Chest Sleds in 11 woods (no pale oak or poplar on 1.21.1). They speed up downhill on snow and ice and carry a pet or baby mob as a passenger.
+- Three advancements. Thin Ice is left out, since Brittle Ice is a 26.4 block.

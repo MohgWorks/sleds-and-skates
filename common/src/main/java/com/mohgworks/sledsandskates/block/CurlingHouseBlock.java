@@ -3,7 +3,6 @@ package com.mohgworks.sledsandskates.block;
 import com.mohgworks.sledsandskates.entity.CurlingStone;
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.CarpetBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,6 +22,11 @@ public class CurlingHouseBlock extends CarpetBlock {
         super(properties);
     }
 
+    @Override
+    public com.mojang.serialization.MapCodec<? extends CarpetBlock> codec() {
+        return simpleCodec(CurlingHouseBlock::new);
+    }
+
     public static double distanceToButton(BlockPos house, Vec3 at) {
         double dx = at.x - (house.getX() + 0.5);
         double dz = at.z - (house.getZ() + 0.5);
@@ -35,7 +39,7 @@ public class CurlingHouseBlock extends CarpetBlock {
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         AABB area = new AABB(pos).inflate(HOUSE_RADIUS, 0.5, HOUSE_RADIUS);
         List<CurlingStone> stones = level.getEntitiesOfClass(CurlingStone.class, area, stone -> !stone.isSliding());
         double best = Double.MAX_VALUE;

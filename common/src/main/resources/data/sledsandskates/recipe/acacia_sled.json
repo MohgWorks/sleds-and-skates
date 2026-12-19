@@ -7,8 +7,12 @@
     "S S"
   ],
   "key": {
-    "P": "minecraft:acacia_planks",
-    "S": "minecraft:stick"
+    "P": {
+      "item": "minecraft:acacia_planks"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
   },
   "result": {
     "id": "sledsandskates:acacia_sled"

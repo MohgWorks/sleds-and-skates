@@ -3,8 +3,12 @@
   "category": "misc",
   "group": "chest_sled",
   "ingredients": [
-    "minecraft:chest",
-    "sledsandskates:crimson_sled"
+    {
+      "item": "minecraft:chest"
+    },
+    {
+      "item": "sledsandskates:crimson_sled"
+    }
   ],
   "result": {
     "id": "sledsandskates:crimson_chest_sled"

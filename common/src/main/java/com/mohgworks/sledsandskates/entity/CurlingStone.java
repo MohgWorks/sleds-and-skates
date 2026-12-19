@@ -7,7 +7,6 @@ import com.mohgworks.sledsandskates.item.ModItems;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -27,10 +26,9 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * A thrown curling stone. It slides along ice and slows down slowly, curls a little as it slows,
@@ -102,7 +100,7 @@ public class CurlingStone extends Entity {
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide()) {
+        if (level().isClientSide) {
             return;
         }
         applyGravity();
@@ -189,7 +187,7 @@ public class CurlingStone extends Entity {
             Component message = Component.translatable("message.sledsandskates.stone_in_house",
                     String.format(java.util.Locale.ROOT, "%.2f", distance));
             for (ServerPlayer player : serverLevel.getPlayers(p -> p.distanceToSqr(this) < 48 * 48)) {
-                player.sendOverlayMessage(message);
+                player.displayClientMessage(message, true);
             }
             serverLevel.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY() + 0.3, getZ(), 6, 0.2, 0.1, 0.2, 0.01);
             if (distance <= CurlingHouseBlock.BUTTON_RADIUS && thrower != null
@@ -216,7 +214,7 @@ public class CurlingStone extends Entity {
     }
 
     @Override
-    public boolean canBeCollidedWith(@Nullable Entity other) {
+    public boolean canBeCollidedWith() {
         return false;
     }
 
@@ -229,46 +227,47 @@ public class CurlingStone extends Entity {
     }
 
     @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+    public boolean hurt(DamageSource source, float damage) {
         if (isRemoved()) return true;
+        if (level().isClientSide) return false;
         if (!(source.getEntity() instanceof Player player)) return false;
         if (!player.hasInfiniteMaterials()) {
-            spawnAtLocation(level, getItem());
+            spawnAtLocation(getItem());
         }
         discard();
         return true;
     }
 
     @Override
-    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
+    public InteractionResult interact(Player player, InteractionHand hand) {
         if (isSliding()) return InteractionResult.PASS;
-        if (!level().isClientSide()) {
+        if (!level().isClientSide) {
             ItemStack stack = getItem();
             if (!player.hasInfiniteMaterials() && !player.getInventory().add(stack) && level() instanceof ServerLevel serverLevel) {
-                spawnAtLocation(serverLevel, stack);
+                spawnAtLocation(stack);
             }
             level().playSound(null, getX(), getY(), getZ(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.4F, 1.0F);
             discard();
         }
-        return InteractionResult.SUCCESS;
+        return InteractionResult.sidedSuccess(level().isClientSide);
     }
 
     @Override
-    public @Nullable ItemStack getPickResult() {
+    public ItemStack getPickResult() {
         return getItem().copy();
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
-        output.store("item", ItemStack.CODEC, getItem());
-        output.putInt("curl", curl);
-        output.storeNullable("thrower", UUIDUtil.CODEC, thrower);
+    protected void addAdditionalSaveData(CompoundTag tag) {
+        tag.put("item", getItem().save(registryAccess()));
+        tag.putInt("curl", curl);
+        if (thrower != null) tag.putUUID("thrower", thrower);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
-        input.read("item", ItemStack.CODEC).ifPresent(this::setItem);
-        curl = input.getIntOr("curl", 1) < 0 ? -1 : 1;
-        thrower = input.read("thrower", UUIDUtil.CODEC).orElse(null);
+    protected void readAdditionalSaveData(CompoundTag tag) {
+        if (tag.contains("item")) ItemStack.parse(registryAccess(), tag.getCompound("item")).ifPresent(this::setItem);
+        curl = tag.contains("curl") && tag.getInt("curl") < 0 ? -1 : 1;
+        thrower = tag.hasUUID("thrower") ? tag.getUUID("thrower") : null;
     }
 }

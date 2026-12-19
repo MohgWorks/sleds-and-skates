@@ -7,8 +7,12 @@
     "W  "
   ],
   "key": {
-    "S": "minecraft:stick",
-    "W": "minecraft:wheat"
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "W": {
+      "item": "minecraft:wheat"
+    }
   },
   "result": {
     "id": "sledsandskates:broom"

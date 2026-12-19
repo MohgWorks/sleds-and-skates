@@ -17,7 +17,7 @@ public class SledsAndSkatesNeoForge {
     public SledsAndSkatesNeoForge(IEventBus modBus) {
         // The shared code registers straight into the vanilla registries, which are open while RegisterEvent runs.
         modBus.addListener(EventPriority.HIGHEST, (RegisterEvent event) -> SledsAndSkates.register());
-        TABS.register(Common.TAB_KEY.identifier().getPath(), () -> CreativeModeTab.builder()
+        TABS.register(Common.TAB_KEY.location().getPath(), () -> CreativeModeTab.builder()
                 .title(Common.TAB_TITLE)
                 .icon(Common::tabIcon)
                 .displayItems((parameters, output) -> Common.fillTab(output::accept))

@@ -4,7 +4,7 @@ import com.mohgworks.sledsandskates.block.ModBlocks;
 import com.mohgworks.sledsandskates.entity.ModEntities;
 import com.mohgworks.sledsandskates.item.ModItems;
 import com.mojang.logging.LogUtils;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
 
 public final class SledsAndSkates {
@@ -27,7 +27,7 @@ public final class SledsAndSkates {
         ModItems.register();
     }
 
-    public static Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath(MOD_ID, path);
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
     }
 }

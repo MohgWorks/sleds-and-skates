@@ -7,8 +7,12 @@
     "S S"
   ],
   "key": {
-    "P": "minecraft:mangrove_planks",
-    "S": "minecraft:stick"
+    "P": {
+      "item": "minecraft:mangrove_planks"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
   },
   "result": {
     "id": "sledsandskates:mangrove_sled"

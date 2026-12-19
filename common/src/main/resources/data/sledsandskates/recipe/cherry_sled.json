@@ -7,8 +7,12 @@
     "S S"
   ],
   "key": {
-    "P": "minecraft:cherry_planks",
-    "S": "minecraft:stick"
+    "P": {
+      "item": "minecraft:cherry_planks"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
   },
   "result": {
     "id": "sledsandskates:cherry_sled"

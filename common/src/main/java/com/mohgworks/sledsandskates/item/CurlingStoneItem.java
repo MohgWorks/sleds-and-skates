@@ -6,12 +6,12 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.level.Level;
 
 /**
@@ -28,14 +28,14 @@ public class CurlingStoneItem extends Item {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         player.startUsingItem(hand);
-        return InteractionResult.CONSUME;
+        return InteractionResultHolder.consume(player.getItemInHand(hand));
     }
 
     @Override
-    public ItemUseAnimation getUseAnimation(ItemStack stack) {
-        return ItemUseAnimation.BOW;
+    public UseAnim getUseAnimation(ItemStack stack) {
+        return UseAnim.BOW;
     }
 
     @Override
@@ -48,10 +48,10 @@ public class CurlingStoneItem extends Item {
     }
 
     @Override
-    public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int remainingTime) {
-        if (!(entity instanceof Player player)) return false;
+    public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int remainingTime) {
+        if (!(entity instanceof Player player)) return;
         int held = getUseDuration(stack, entity) - remainingTime;
-        if (held < 3) return false;
+        if (held < 3) return;
         double speed = Mth.lerp((double) power(held), MIN_SPEED, MAX_SPEED);
         if (level instanceof ServerLevel serverLevel) {
             CurlingStone stone = CurlingStone.thrown(serverLevel, player, stack, speed);
@@ -60,6 +60,5 @@ public class CurlingStoneItem extends Item {
             stack.consume(1, player);
         }
         player.awardStat(Stats.ITEM_USED.get(this));
-        return true;
     }
 }

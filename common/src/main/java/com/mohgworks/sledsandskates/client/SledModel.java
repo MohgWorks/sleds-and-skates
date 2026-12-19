@@ -1,5 +1,7 @@
 package com.mohgworks.sledsandskates.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -7,15 +9,19 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.entity.state.BoatRenderState;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.world.entity.vehicle.Boat;
 
 /**
  * A plank deck on two steel runners that curl up at the front. Drawn with the boat renderer's
  * pose: X runs along the sled (front is +X), Y points down, y = 6 is the ground.
  */
-public class SledModel extends EntityModel<BoatRenderState> {
+public class SledModel extends EntityModel<Boat> {
+    private final ModelPart root;
+
     public SledModel(ModelPart root) {
-        super(root);
+        super(RenderType::entityCutoutNoCull);
+        this.root = root;
     }
 
     public static LayerDefinition create(boolean chest) {
@@ -46,5 +52,14 @@ public class SledModel extends EntityModel<BoatRenderState> {
                     PartPose.offsetAndRotation(1.0F, -8.0F, -1.0F, 0.0F, (float) (-Math.PI / 2), 0.0F));
         }
         return LayerDefinition.create(mesh, 128, chest ? 128 : 32);
+    }
+
+    @Override
+    public void setupAnim(Boat entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+    }
+
+    @Override
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int light, int overlay, int color) {
+        root.render(poseStack, buffer, light, overlay, color);
     }
 }

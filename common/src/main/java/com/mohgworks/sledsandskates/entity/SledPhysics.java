@@ -9,12 +9,12 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Shared sled movement, used by both the plain and the chest sled. Sleds reuse the vanilla boat code
@@ -61,7 +61,7 @@ public final class SledPhysics {
      * What the sled is sliding on. Looks under the middle first, then under the corners, so a sled
      * hanging half over the edge of a snow step still counts as on snow.
      */
-    public static Ground ground(AbstractBoat sled) {
+    public static Ground ground(Boat sled) {
         AABB box = sled.getBoundingBox();
         double y = box.minY - 0.001;
         Ground found = ground(sled, sled.getX(), y, sled.getZ());
@@ -74,7 +74,7 @@ public final class SledPhysics {
         return Ground.NONE;
     }
 
-    private static @Nullable Ground ground(AbstractBoat sled, double x, double y, double z) {
+    private static @Nullable Ground ground(Boat sled, double x, double y, double z) {
         BlockPos pos = BlockPos.containing(x, y, z);
         BlockState state = sled.level().getBlockState(pos);
         if (state.is(BlockTags.ICE)) return Ground.ICE;
@@ -83,7 +83,7 @@ public final class SledPhysics {
     }
 
     /** Replaces the boat's land friction; keeps 0 (in the air) as it is. */
-    public static float friction(AbstractBoat sled, float vanilla) {
+    public static float friction(Boat sled, float vanilla) {
         if (vanilla <= 0.0F) return vanilla;
         return switch (ground(sled)) {
             case ICE -> ICE_FRICTION;
@@ -97,7 +97,7 @@ public final class SledPhysics {
      * True when the ground drops away within a few blocks ahead. Minecraft hills are stairs of whole
      * blocks, so "downhill" means the next step down is close, not that the block under us is tilted.
      */
-    public static boolean downhill(AbstractBoat sled) {
+    public static boolean downhill(Boat sled) {
         Vec3 motion = sled.getDeltaMovement();
         Vec3 dir = motion.horizontalDistanceSqr() > 1.0E-4
                 ? new Vec3(motion.x, 0, motion.z).normalize()
@@ -114,7 +114,7 @@ public final class SledPhysics {
     }
 
     /** Runs after the boat tick (which already moved the sled). */
-    public static void tick(AbstractBoat sled, Run run) {
+    public static void tick(Boat sled, Run run) {
         double y = sled.getY();
         double dropped = Double.isNaN(run.lastY) ? 0 : run.lastY - y;
         run.lastY = y;
@@ -122,7 +122,7 @@ public final class SledPhysics {
         double speed = motion.horizontalDistance();
         Ground ground = ground(sled);
 
-        if (sled.isLocalInstanceAuthoritative() && sled.isVehicle()) {
+        if (sled.isControlledByLocalInstance() && sled.isVehicle()) {
             if (!sled.onGround() && !sled.isInWater() && dropped > 0.0 && sled.getGroundFriction() <= 0.0F) {
                 // The boat code brakes hard in the air (x0.9 a tick). A sled hopping down a step
                 // should keep its speed, so give most of it back.
@@ -141,7 +141,7 @@ public final class SledPhysics {
             sled.setDeltaMovement(motion);
         }
 
-        if (!sled.level().isClientSide()) {
+        if (!sled.level().isClientSide) {
             // Not xo/zo: a rider's moves reach the server between ticks, after xo was set.
             double moved = Double.isNaN(run.lastX) ? 0 : Math.hypot(sled.getX() - run.lastX, sled.getZ() - run.lastZ);
             run.lastX = sled.getX();
@@ -150,7 +150,7 @@ public final class SledPhysics {
         }
     }
 
-    private static void trackRun(AbstractBoat sled, Run run, double moved) {
+    private static void trackRun(Boat sled, Run run, double moved) {
         if (moved < 0.05 || !sled.isVehicle()) {
             if (++run.slowTicks > 20) {
                 run.distance = 0;
@@ -170,8 +170,13 @@ public final class SledPhysics {
         }
     }
 
+    /** Seats riders on the low sled deck instead of the boat's higher seat. */
+    public static Vec3 seat(Boat sled, Entity passenger, Vec3 vanilla) {
+        return new Vec3(vanilla.x, SledShape.RIDE_HEIGHT, vanilla.z);
+    }
+
     /** One rider plus one small passenger (a pet or a baby villager), never two grown-ups. */
-    public static boolean canCarry(AbstractBoat sled, Entity passenger, int max) {
+    public static boolean canCarry(Boat sled, Entity passenger, int max) {
         if (sled.getPassengers().size() >= max) return false;
         if (sled.getPassengers().isEmpty()) return true;
         return passenger.getBbWidth() <= 0.6F && passenger.getBbHeight() <= 1.0F;

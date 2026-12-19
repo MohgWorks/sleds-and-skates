@@ -7,8 +7,12 @@
     "S S"
   ],
   "key": {
-    "P": "minecraft:bamboo_planks",
-    "S": "minecraft:stick"
+    "P": {
+      "item": "minecraft:bamboo_planks"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
   },
   "result": {
     "id": "sledsandskates:bamboo_sled"

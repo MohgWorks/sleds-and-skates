@@ -7,8 +7,12 @@
     "S S"
   ],
   "key": {
-    "P": "minecraft:warped_planks",
-    "S": "minecraft:stick"
+    "P": {
+      "item": "minecraft:warped_planks"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
   },
   "result": {
     "id": "sledsandskates:warped_sled"
