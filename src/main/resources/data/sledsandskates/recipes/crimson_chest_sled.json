@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "chest_sled",
+  "ingredients": [
+    {
+      "item": "minecraft:chest"
+    },
+    {
+      "item": "sledsandskates:crimson_sled"
+    }
+  ],
+  "result": {
+    "item": "sledsandskates:crimson_chest_sled"
+  }
+}

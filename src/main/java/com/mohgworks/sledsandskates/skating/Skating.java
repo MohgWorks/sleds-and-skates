@@ -1,0 +1,203 @@
+package com.mohgworks.sledsandskates.skating;
+
+import com.mohgworks.sledsandskates.SledsAndSkates;
+import com.mohgworks.sledsandskates.advancement.ModAdvancements;
+import com.mohgworks.sledsandskates.item.ModItems;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import java.util.UUID;
+import net.minecraft.util.Mth;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Ice skate movement. On ice the blades lower the block friction and the air drag that slow you down,
+ * so you build speed slowly (top speed about 9 blocks/s when sprinting) and coast a long way.
+ * Off ice the blades cost 30% speed unless you sneak ("walk on the toe picks").
+ * On 1.20.1 the friction changes go through LivingEntityMixin (26.4 has attributes for them).
+ */
+public final class Skating {
+    /** Horizontal blocks per tick that count as "full speed" (5 blocks/s): spins work. */
+    public static final double FAST = 0.25;
+    /** Hard cap on skating speed, blocks per tick (10 blocks/s), so sprint-jumping can't run away. */
+    private static final double MAX_SPEED = 0.5;
+    private static final int BLOCKS_PER_DURABILITY = 25;
+    private static final int SPIN_COOLDOWN = 20;
+    public static final int SPIN_TICKS = 10;
+    /** Airborne ticks that still count as skating (a hop on the ice keeps your glide). */
+    private static final int AIR_GRACE = 20;
+
+    /** How much of the ice's grip the blades keep (26.4: friction_modifier -50%). */
+    private static final float ICE_FRICTION_SCALE = 0.5F;
+    /** How much of the air drag a skater still feels (26.4: air_drag_modifier -40%). */
+    private static final float ICE_DRAG_SCALE = 0.6F;
+    private static final UUID OFF_ICE = UUID.fromString("5e1d5a7e-1ce5-4a7e-b1ad-e5c0ff1ce000");
+    private static final String OFF_ICE_NAME = SledsAndSkates.MOD_ID + ":skate_blades_off_ice";
+
+    private Skating() {}
+
+    public static SkateState state(LivingEntity entity) {
+        return ((Skater) entity).sledsandskates$skateState();
+    }
+
+    public static boolean wearsSkates(LivingEntity entity) {
+        return entity.getItemBySlot(EquipmentSlot.FEET).is(ModItems.ICE_SKATES);
+    }
+
+    /** The 26.4 friction formula: keep only part of what the block or air takes away each tick. */
+    private static float modified(float friction, float scale) {
+        return Mth.clamp(1.0F - (1.0F - friction) * scale, 0.0F, 1.0F);
+    }
+
+    /** Block friction for movement, as LivingEntity.travel sees it. */
+    public static float blockFriction(LivingEntity entity, float friction) {
+        SkateState s = state(entity);
+        return s.wearing && s.onIce ? modified(friction, ICE_FRICTION_SCALE) : friction;
+    }
+
+    /** Horizontal air drag (vanilla 0.91), as LivingEntity.travel sees it. */
+    public static float airDrag(LivingEntity entity, float drag) {
+        SkateState s = state(entity);
+        return s.wearing && s.onIce ? modified(drag, ICE_DRAG_SCALE) : drag;
+    }
+
+    /** Called at the start of every LivingEntity tick, on both sides. */
+    public static void tick(LivingEntity entity) {
+        SkateState s = state(entity);
+        Level level = entity.level();
+        double dy = s.hasLast ? entity.getY() - s.lastY : 0;
+        s.speed = s.trackSpeed(entity.getX(), entity.getZ());
+        s.lastY = entity.getY();
+        s.hasLast = true;
+
+        boolean wearing = wearsSkates(entity) && !entity.isPassenger() && !entity.isFallFlying()
+                && !entity.isInWater() && !entity.isSpectator();
+        if (!wearing) {
+            if (s.wearing) {
+                clearModifiers(entity);
+                s.wearing = false;
+                s.onIce = false;
+                s.resetGlide();
+            }
+            s.wasOnGround = entity.onGround();
+            return;
+        }
+        s.wearing = true;
+
+        BlockPos below = BlockPos.containing(entity.getX(), entity.getBoundingBox().minY - 0.5000001, entity.getZ());
+        BlockState belowState = level.getBlockState(below);
+        if (entity.onGround()) {
+            s.onIce = belowState.is(BlockTags.ICE);
+            s.airTicks = 0;
+        } else if (++s.airTicks > AIR_GRACE) {
+            s.onIce = false;
+        }
+
+        if (s.onIce) {
+            remove(entity, Attributes.MOVEMENT_SPEED, OFF_ICE);
+            Vec3 motion = entity.getDeltaMovement();
+            double horizontal = motion.horizontalDistance();
+            if (horizontal > MAX_SPEED) {
+                double scale = MAX_SPEED / horizontal;
+                entity.setDeltaMovement(motion.x * scale, motion.y, motion.z * scale);
+            }
+        } else {
+            if (entity.onGround() && !entity.isShiftKeyDown()) {
+                set(entity, Attributes.MOVEMENT_SPEED, OFF_ICE, -0.3);
+            } else if (entity.onGround()) {
+                remove(entity, Attributes.MOVEMENT_SPEED, OFF_ICE);
+            }
+        }
+
+        boolean jumped = s.wasOnGround && !entity.onGround() && dy >= 0.0;
+        if (jumped && s.onIce && s.speed >= FAST * 0.8 && entity.tickCount - s.lastSpinTick >= SPIN_COOLDOWN) {
+            spin(entity, s);
+        }
+
+        if (!level.isClientSide) {
+            serverTick(entity, s);
+        }
+        s.wasOnGround = entity.onGround();
+    }
+
+    private static void spin(LivingEntity entity, SkateState s) {
+        s.lastSpinTick = entity.tickCount;
+        s.spinStartTick = entity.tickCount;
+        Level level = entity.level();
+        if (level.isClientSide) {
+            for (int i = 0; i < 8; i++) {
+                double angle = i * Math.PI / 4;
+                level.addParticle(ParticleTypes.SNOWFLAKE, entity.getX() + Math.cos(angle) * 0.4, entity.getY() + 0.1,
+                        entity.getZ() + Math.sin(angle) * 0.4, Math.cos(angle) * 0.05, 0.02, Math.sin(angle) * 0.05);
+            }
+            return;
+        }
+        s.spinsThisGlide++;
+        level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP,
+                SoundSource.PLAYERS, 0.4F, 1.6F + level.getRandom().nextFloat() * 0.2F);
+        if (s.spinsThisGlide >= 3 && entity instanceof ServerPlayer player) {
+            ModAdvancements.award(player, ModAdvancements.TRIPLE_SPIN);
+        }
+    }
+
+    private static void serverTick(LivingEntity entity, SkateState s) {
+        boolean stopped = s.speed < 0.05;
+        if (stopped || (entity.onGround() && !s.onIce)) {
+            s.resetGlide();
+        }
+        if (s.onIce && entity.onGround() && !stopped) {
+            s.wear += s.speed;
+            if (s.wear >= BLOCKS_PER_DURABILITY) {
+                s.wear -= BLOCKS_PER_DURABILITY;
+                if (!(entity instanceof ServerPlayer player && player.getAbilities().instabuild)) {
+                    entity.getItemBySlot(EquipmentSlot.FEET).hurtAndBreak(1, entity, broken -> broken.broadcastBreakEvent(EquipmentSlot.FEET));
+                }
+            }
+            // Little ice chips behind fast skaters.
+            if (s.speed >= FAST && entity.tickCount % 3 == 0 && entity.level() instanceof ServerLevel serverLevel) {
+                serverLevel.sendParticles(ParticleTypes.SNOWFLAKE, entity.getX(), entity.getY() + 0.05, entity.getZ(),
+                        1, 0.15, 0.0, 0.15, 0.01);
+            }
+        }
+    }
+
+    /** Extra body yaw for the cosmetic jump spin, in degrees (client render). */
+    public static float spinDegrees(LivingEntity entity, float partialTicks) {
+        SkateState s = state(entity);
+        float t = (entity.tickCount - s.spinStartTick + partialTicks) / SPIN_TICKS;
+        if (t <= 0 || t >= 1) return 0;
+        // Ease out: fast start, gentle landing.
+        float eased = 1 - (1 - t) * (1 - t);
+        return eased * 360.0F;
+    }
+
+    private static void set(LivingEntity entity, Attribute attribute, UUID id, double amount) {
+        AttributeInstance instance = entity.getAttribute(attribute);
+        if (instance != null && instance.getModifier(id) == null) {
+            instance.addTransientModifier(new AttributeModifier(id, OFF_ICE_NAME, amount, AttributeModifier.Operation.MULTIPLY_TOTAL));
+        }
+    }
+
+    private static void remove(LivingEntity entity, Attribute attribute, UUID id) {
+        AttributeInstance instance = entity.getAttribute(attribute);
+        if (instance != null && instance.getModifier(id) != null) {
+            instance.removeModifier(id);
+        }
+    }
+
+    private static void clearModifiers(LivingEntity entity) {
+        remove(entity, Attributes.MOVEMENT_SPEED, OFF_ICE);
+    }
+}

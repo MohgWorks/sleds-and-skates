@@ -1,0 +1,25 @@
+{
+  "parent": "minecraft:adventure/root",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "item": "sledsandskates:spruce_sled"
+    },
+    "frame": "task",
+    "title": {
+      "translate": "advancements.sledsandskates.downhill_from_here.title"
+    },
+    "description": {
+      "translate": "advancements.sledsandskates.downhill_from_here.description"
+    }
+  }
+}

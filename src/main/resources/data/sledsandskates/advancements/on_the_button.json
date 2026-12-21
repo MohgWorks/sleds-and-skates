@@ -1,0 +1,25 @@
+{
+  "parent": "minecraft:adventure/root",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "item": "sledsandskates:curling_stone"
+    },
+    "frame": "goal",
+    "title": {
+      "translate": "advancements.sledsandskates.on_the_button.title"
+    },
+    "description": {
+      "translate": "advancements.sledsandskates.on_the_button.description"
+    }
+  }
+}
